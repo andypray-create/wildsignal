@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>January Juice</title>
+  
+  <!-- PWA Meta Tags for iOS -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Jan Juice">
+  <meta name="theme-color" content="#0a0a0f">
+  <meta name="description" content="30 Days. Best Month Possible. Let's go.">
+  
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json">
+  
+  <!-- App Icons -->
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="icon" type="image/png" href="icon.png">
+  
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap');
+    
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: 'Space Mono', monospace;
+      background: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 50%, #16213e 100%);
+      color: #e0e0e0;
+      min-height: 100vh;
+      min-height: -webkit-fill-available;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    
+    .container { padding: 0; max-width: 500px; margin: 0 auto; }
+    
+    .header {
+      padding: 24px 20px 16px;
+      padding-top: calc(24px + env(safe-area-inset-top));
+      background: linear-gradient(180deg, rgba(0,255,136,0.1) 0%, transparent 100%);
+      border-bottom: 1px solid rgba(0,255,136,0.2);
+    }
+    
+    .title-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    
+    .title {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: 4px;
+      background: linear-gradient(90deg, #00ff88, #00d4ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .day-badge {
+      background: rgba(0,255,136,0.2);
+      border: 1px solid #00ff88;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #00ff88;
+    }
+    
+    .subtitle {
+      font-size: 0.8rem;
+      color: #888;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    
+    .xp-section { margin-top: 12px; }
+    .level-info { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .level-emoji { font-size: 1.5rem; }
+    .level-name { font-size: 1.1rem; font-weight: 600; color: #00ff88; }
+    
+    .xp-bar {
+      height: 8px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    
+    .xp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #00ff88, #00d4ff);
+      border-radius: 4px;
+      transition: width 0.5s ease;
+    }
+    
+    .xp-text { font-size: 0.75rem; color: #888; margin-top: 4px; }
+    
+    .message-bar {
+      background: rgba(0,255,136,0.1);
+      padding: 12px 20px;
+      font-size: 0.9rem;
+      color: #00ff88;
+      border-bottom: 1px solid rgba(0,255,136,0.2);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .tabs { display: flex; padding: 0 20px; gap: 8px; margin-top: 16px; }
+    
+    .tab {
+      flex: 1;
+      padding: 12px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      color: #888;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'Space Mono', monospace;
+    }
+    
+    .tab.active {
+      background: rgba(0,255,136,0.2);
+      border-color: #00ff88;
+      color: #00ff88;
+    }
+    
+    .main { padding: 20px; }
+    
+    .tracker-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      background: rgba(255,255,255,0.03);
+      border-radius: 8px;
+      margin-bottom: 6px;
+    }
+    
+    .tracker-label-container { display: flex; flex-direction: column; gap: 2px; }
+    .tracker-label { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; }
+    .tracker-subtitle { font-size: 0.7rem; color: #666; font-style: italic; }
+    
+    .xp-badge {
+      font-size: 0.65rem;
+      color: #00d4ff;
+      background: rgba(0,212,255,0.15);
+      padding: 2px 6px;
+      border-radius: 10px;
+    }
+    
+    .toggle-btn {
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'Space Mono', monospace;
+      border: 1px solid;
+    }
+    
+    .toggle-btn.off {
+      background: rgba(255,255,255,0.05);
+      border-color: rgba(255,255,255,0.2);
+      color: #666;
+    }
+    
+    .toggle-btn.on {
+      background: rgba(0,255,136,0.2);
+      border-color: #00ff88;
+      color: #00ff88;
+    }
+    
+    input[type="time"], input[type="number"], input[type="text"] {
+      padding: 8px 12px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 8px;
+      color: #fff;
+      font-size: 0.9rem;
+      font-family: 'Space Mono', monospace;
+    }
+    
+    input[type="number"] { width: 80px; text-align: center; }
+    input[type="text"] { width: 180px; font-size: 0.85rem; }
+    
+    .slider-container { display: flex; align-items: center; gap: 12px; }
+    input[type="range"] { width: 100px; accent-color: #00ff88; }
+    .slider-value { font-size: 1.1rem; font-weight: 600; color: #00ff88; min-width: 24px; }
+    
+    .guardrail-section {
+      margin-top: 16px;
+      padding: 16px;
+      background: rgba(255,100,100,0.05);
+      border: 1px solid rgba(255,100,100,0.2);
+      border-radius: 12px;
+    }
+    
+    .guardrail-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #ff6b6b;
+      margin-bottom: 12px;
+      letter-spacing: 1px;
+    }
+    
+    .today-xp {
+      margin-top: 20px;
+      padding: 16px;
+      background: linear-gradient(90deg, rgba(0,255,136,0.1), rgba(0,212,255,0.1));
+      border-radius: 12px;
+      text-align: center;
+      font-size: 1rem;
+    }
+    
+    .today-xp-value { font-size: 1.5rem; font-weight: 700; color: #00ff88; }
+    
+    .budget-tracker {
+      background: rgba(255,255,255,0.03);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    
+    .budget-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    
+    .budget-label { font-size: 0.8rem; color: #888; }
+    .budget-value { font-size: 0.9rem; font-weight: 600; color: #e0e0e0; }
+    
+    .budget-status {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: 1px solid;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-align: center;
+    }
+    
+    .budget-status.ahead { background: rgba(0,255,136,0.15); border-color: #00ff88; color: #00ff88; }
+    .budget-status.behind { background: rgba(255,107,107,0.15); border-color: #ff6b6b; color: #ff6b6b; }
+    
+    .spending-form { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .spending-form input { flex: 1; min-width: 80px; }
+    .spending-form select {
+      flex: 1;
+      min-width: 100px;
+      padding: 12px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 8px;
+      color: #fff;
+      font-size: 0.9rem;
+      font-family: 'Space Mono', monospace;
+    }
+    
+    .spending-btn {
+      padding: 12px 20px;
+      background: #00ff88;
+      border: none;
+      border-radius: 8px;
+      color: #0a0a0f;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'Space Mono', monospace;
+    }
+    
+    .spending-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(255,255,255,0.03);
+      border-radius: 8px;
+      margin-bottom: 8px;
+    }
+    
+    .spending-category { color: #888; }
+    .spending-amount { font-weight: 600; color: #00d4ff; }
+    .spending-empty { text-align: center; color: #666; padding: 40px 20px; font-size: 0.9rem; }
+    
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 24px; }
+    
+    @media (max-width: 400px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    
+    .stat-card {
+      background: rgba(255,255,255,0.03);
+      padding: 12px 8px;
+      border-radius: 10px;
+      text-align: center;
+    }
+    
+    .stat-emoji { font-size: 1.25rem; margin-bottom: 2px; }
+    .stat-value { font-size: 1.1rem; font-weight: 700; color: #00ff88; }
+    .stat-label { font-size: 0.6rem; color: #888; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+    
+    .wins-section { margin-top: 20px; }
+    .wins-title { font-size: 1rem; font-weight: 600; margin-bottom: 12px; }
+    
+    .win-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 12px 16px;
+      background: rgba(255,255,255,0.03);
+      border-radius: 8px;
+      border-left: 3px solid #00ff88;
+      margin-bottom: 8px;
+    }
+    
+    .win-date { font-size: 0.7rem; color: #666; text-transform: uppercase; letter-spacing: 1px; }
+    .win-text { font-size: 0.9rem; color: #e0e0e0; }
+    
+    .footer {
+      padding: 24px 20px;
+      text-align: center;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      margin-top: 20px;
+      padding-bottom: calc(24px + env(safe-area-inset-bottom));
+    }
+    
+    .footer-text { font-size: 0.85rem; color: #00ff88; margin-bottom: 4px; }
+    .footer-subtext { font-size: 0.75rem; color: #666; }
+    
+    .level-up-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      animation: fadeIn 0.3s ease;
+    }
+    
+    .level-up-modal { text-align: center; }
+    .level-up-emoji { font-size: 5rem; margin-bottom: 16px; animation: bounce 0.5s ease infinite alternate; }
+    
+    .level-up-text {
+      font-size: 2.5rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, #00ff88, #00d4ff, #ff00ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 8px;
+      margin-bottom: 8px;
+    }
+    
+    .level-up-name { font-size: 1.25rem; color: #888; letter-spacing: 4px; text-transform: uppercase; }
+    
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes bounce { from { transform: scale(1); } to { transform: scale(1.1); } }
+    
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="levelUpOverlay" class="level-up-overlay hidden">
+      <div class="level-up-modal">
+        <div id="levelUpEmoji" class="level-up-emoji">👑</div>
+        <div class="level-up-text">LEVEL UP!</div>
+        <div id="levelUpName" class="level-up-name">January Legend</div>
+      </div>
+    </div>
+    
+    <header class="header">
+      <div class="title-row">
+        <h1 class="title">JANUARY JUICE</h1>
+        <div id="dayBadge" class="day-badge">DAY 1/31</div>
+      </div>
+      <div class="subtitle">Best Month Possible Mode: ACTIVATED</div>
+      
+      <div class="xp-section">
+        <div class="level-info">
+          <span id="levelEmoji" class="level-emoji">🌱</span>
+          <span id="levelName" class="level-name">Day One Guy</span>
+        </div>
+        <div class="xp-bar">
+          <div id="xpFill" class="xp-fill" style="width: 0%"></div>
+        </div>
+        <div id="xpText" class="xp-text">0 XP → 100 XP for Momentum Builder</div>
+      </div>
+    </header>
+    
+    <div id="messageBar" class="message-bar hidden">
+      <span>💬</span> <span id="messageText"></span>
+    </div>
+    
+    <nav class="tabs">
+      <button class="tab active" data-tab="today">Today</button>
+      <button class="tab" data-tab="spending">Spending</button>
+      <button class="tab" data-tab="stats">Stats</button>
+    </nav>
+    
+    <main class="main">
+      <!-- TODAY TAB -->
+      <div id="todayPanel">
+        <div class="tracker-row">
+          <div class="tracker-label-container">
+            <div class="tracker-label">⏰ Wake Time <span class="xp-badge">10-30 XP</span></div>
+          </div>
+          <input type="time" id="wakeTime">
+        </div>
+        
+        <div class="tracker-row">
+          <div class="tracker-label-container">
+            <div class="tracker-label">💪 Workout Done <span class="xp-badge">25 XP</span></div>
+          </div>
+          <button class="toggle-btn off" id="workoutBtn">NOT YET</button>
+        </div>
+        
+        <div class="tracker-row">
+          <div class="tracker-label-container">
+            <div class="tracker-label">🩹 PT Done <span class="xp-badge">20 XP</span></div>
+          </div>
+          <button class="toggle-btn off" id="ptBtn">NOT YET</button>
+        </div>
+        
+        <div class="tracker-row">
+          <div class="tracker-label-container">
+            <div class="tracker-label">🔥 Push-ups <span class="xp-badge">5 XP per 10</span></div>
+          </div>
+          <input type="number" id="pushups" min="0" value="0">
+        </div>
+        
+        <div class="tracker-row">
+          <div class="tracker-label-container">
+            <div class="tracker-label">😊 Optimism (1-10)</div>
+          </div>
+          <div class="slider-container">
+            <input type="range" id="optimism" min="1" max="10" value="5">
+            <span class="slider-value" id="optimismValue">5</span>
+          </div>
+        </div>
+        
+        <div class="tracker-row">
+          <div class="tracker-label-container">
+            <div class="tracker-label">🏆 Daily Win <span class="xp-badge">15 XP</span></div>
+          </div>
+          <input type="text" id="dailyWin" placeholder="What went right?">
+        </div>
+        
+        <div class="tracker-row">
+          <div class="tracker-label-container">
+            <div class="tracker-label">🐕 Monte & Diana Time <span class="xp-badge">10 XP</span></div>
+          </div>
+          <button class="toggle-btn off" id="monteBtn">NOT YET</button>
+        </div>
+        
+        <div class="tracker-row">
+          <div class="tracker-label-container">
+            <div class="tracker-label">🚀 Wild Signal Focus (mins) <span class="xp-badge">10 XP/30m</span></div>
+          </div>
+          <input type="number" id="wildSignalFocus" min="0" value="0">
+        </div>
+        
+        <div class="tracker-row">
+          <div class="tracker-label-container">
+            <div class="tracker-label">💌 Proactive Outreach <span class="xp-badge">20 XP</span></div>
+          </div>
+          <input type="text" id="proactiveOutreach" placeholder="Who'd you reach out to?">
+        </div>
+        
+        <div class="guardrail-section">
+          <div class="guardrail-title">🛡️ DAILY GUARDRAILS</div>
+          
+          <div class="tracker-row">
+            <div class="tracker-label-container">
+              <div class="tracker-label">No Nap Today <span class="xp-badge">15 XP</span></div>
+            </div>
+            <button class="toggle-btn off" id="noNapBtn">NOT YET</button>
+          </div>
+          
+          <div class="tracker-row">
+            <div class="tracker-label-container">
+              <div class="tracker-label">📵 No Night Doom Scroll <span class="xp-badge">25 XP</span></div>
+              <div class="tracker-subtitle">TikTok, Shorts, the void</div>
+            </div>
+            <button class="toggle-btn off" id="noDoomScrollBtn">NOT YET</button>
+          </div>
+          
+          <div class="tracker-row">
+            <div class="tracker-label-container">
+              <div class="tracker-label">🍺 Moderate/No Drinking <span class="xp-badge">15 XP</span></div>
+            </div>
+            <button class="toggle-btn off" id="moderateDrinkBtn">NOT YET</button>
+          </div>
+          
+          <div class="tracker-row">
+            <div class="tracker-label-container">
+              <div class="tracker-label">🐹 Stayed Off Hamster Wheel <span class="xp-badge">30 XP</span></div>
+              <div class="tracker-subtitle">No comebacks, no kiss-offs, no replays</div>
+            </div>
+            <button class="toggle-btn off" id="noHamsterWheelBtn">NOT YET</button>
+          </div>
+        </div>
+        
+        <div class="today-xp">
+          Today's XP: <span class="today-xp-value" id="todayXP">0</span>
+        </div>
+      </div>
+      
+      <!-- SPENDING TAB -->
+      <div id="spendingPanel" class="hidden">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <div style="font-size: 1.1rem; font-weight: 600;">💰 SPENDING LOG</div>
+          <div style="font-size: 1.25rem; font-weight: 700; color: #00d4ff;" id="spendingToday">Today: $0</div>
+        </div>
+        
+        <div id="budgetTracker" class="budget-tracker"></div>
+        
+        <div class="spending-form">
+          <input type="number" id="spendingAmount" placeholder="Amount" step="0.01">
+          <select id="spendingCategory">
+            <option value="">Category</option>
+            <option value="Food">Food</option>
+            <option value="Transport">Transport</option>
+            <option value="Business">Business</option>
+            <option value="Personal">Personal</option>
+            <option value="Dogs">Dogs</option>
+            <option value="Other">Other</option>
+          </select>
+          <button class="spending-btn" id="addSpendingBtn">+ LOG</button>
+        </div>
+        
+        <div id="spendingList"></div>
+      </div>
+      
+      <!-- STATS TAB -->
+      <div id="statsPanel" class="hidden">
+        <div style="font-size: 1.1rem; font-weight: 600; margin-bottom: 16px;">📊 JANUARY STATS</div>
+        <div id="statsGrid" class="stats-grid"></div>
+        <div id="winsSection" class="wins-section"></div>
+        <div id="outreachSection" class="wins-section"></div>
+      </div>
+    </main>
+    
+    <footer class="footer">
+      <div class="footer-text">383+ days clean. Building the breakaway agency of the decade.</div>
+      <div class="footer-subtext">Every day is a win. Every log is proof. Let's go.</div>
+    </footer>
+  </div>
+
+<script>
+// ===== DATA & STATE =====
+const STORAGE_KEY = 'january-juice-data-v2';
+const DAILY_BUDGET = 167;
+
+const LEVELS = [
+  { name: "Day One Guy", minXP: 0, emoji: "🌱" },
+  { name: "Momentum Builder", minXP: 100, emoji: "🔥" },
+  { name: "Streak Keeper", minXP: 300, emoji: "⚡" },
+  { name: "Daily Champion", minXP: 600, emoji: "🏆" },
+  { name: "Unstoppable Force", minXP: 1000, emoji: "💎" },
+  { name: "January Legend", minXP: 1500, emoji: "👑" },
+  { name: "Best Month Possible", minXP: 2100, emoji: "🚀" },
+];
+
+const MESSAGES = {
+  morning: [
+    "The sun's up. Monte's judging you. Let's move.",
+    "Another day, another chance to be the guy who gets up early now.",
+    "Your future self is watching. Don't embarrass him.",
+    "Wild Signal won't build itself. Coffee's waiting.",
+  ],
+  workout: [
+    "Body moved. Brain thanked. Demons quieted.",
+    "PT done. The machine maintains itself.",
+    "Push-ups logged. The floor fears you now.",
+  ],
+  win: [
+    "Another W in the books. They're adding up.",
+    "Daily win captured. Evidence you're not fucking around.",
+    "Wild Signal's future CEO logged a win today.",
+  ],
+  outreach: [
+    "Connection over isolation. That's the play.",
+    "You reached out. Someone's day is better now.",
+    "Building bridges while others burn them. CEO behavior.",
+  ],
+  hamsterWheel: [
+    "You stayed off the wheel. The ghosts don't own you.",
+    "No comebacks rehearsed. No kiss-offs drafted. Free man.",
+    "The rent they charged in your head? Evicted.",
+    "Forward motion only. The rearview mirror is for losers.",
+  ],
+  doomScroll: [
+    "Phone down. Mind clear. Night won.",
+    "No algorithm got your attention tonight.",
+    "You chose yourself over the infinite scroll.",
+  ],
+  levelUp: [
+    "LEVEL UP. You're evolving into final form.",
+    "New level unlocked. The game recognizes game.",
+    "DING! That's growth, baby. That's the juice.",
+  ],
+};
+
+let data = { totalXP: 0, days: {} };
+let currentTab = 'today';
+
+// ===== HELPERS =====
+function getDayOfJanuary() {
+  const today = new Date();
+  if (today.getFullYear() === 2025 && today.getMonth() === 0) return today.getDate();
+  if (today < new Date('2025-01-01')) return 1;
+  return 31;
+}
+
+function getTodayKey() {
+  return new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+}
+
+function getLevel(xp) {
+  for (let i = LEVELS.length - 1; i >= 0; i--) {
+    if (xp >= LEVELS[i].minXP) return { ...LEVELS[i], index: i };
+  }
+  return { ...LEVELS[0], index: 0 };
+}
+
+function getNextLevel(xp) {
+  const current = getLevel(xp);
+  return current.index < LEVELS.length - 1 ? LEVELS[current.index + 1] : null;
+}
+
+function randomMessage(category) {
+  const msgs = MESSAGES[category];
+  return msgs[Math.floor(Math.random() * msgs.length)];
+}
+
+function showMessage(text) {
+  const bar = document.getElementById('messageBar');
+  document.getElementById('messageText').textContent = text;
+  bar.classList.remove('hidden');
+  setTimeout(() => bar.classList.add('hidden'), 4000);
+}
+
+function showLevelUp(level) {
+  document.getElementById('levelUpEmoji').textContent = level.emoji;
+  document.getElementById('levelUpName').textContent = level.name;
+  document.getElementById('levelUpOverlay').classList.remove('hidden');
+  showMessage(randomMessage('levelUp'));
+  setTimeout(() => document.getElementById('levelUpOverlay').classList.add('hidden'), 3000);
+}
+
+// ===== STORAGE =====
+function loadData() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) data = JSON.parse(saved);
+  } catch (e) { console.log('Load error', e); }
+}
+
+function saveData() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch (e) { console.log('Save error', e); }
+}
+
+function getTodayData() {
+  const key = getTodayKey();
+  if (!data.days[key]) {
+    data.days[key] = {
+      wakeTime: '', workout: false, pt: false, pushups: 0,
+      spending: [], optimism: 5, dailyWin: '', monteTime: false,
+      wildSignalFocus: 0, noNap: false, noDoomScroll: false,
+      moderateDrink: false, proactiveOutreach: '', noHamsterWheel: false,
+      xpEarned: 0
+    };
+  }
+  return data.days[key];
+}
+
+// ===== XP LOGIC =====
+function addXP(amount, messageCategory) {
+  const oldLevel = getLevel(data.totalXP);
+  data.totalXP += amount;
+  getTodayData().xpEarned += amount;
+  
+  const newLevel = getLevel(data.totalXP);
+  if (newLevel.index > oldLevel.index) showLevelUp(newLevel);
+  else if (messageCategory) showMessage(randomMessage(messageCategory));
+  
+  saveData();
+  renderHeader();
+  renderTodayXP();
+}
+
+// ===== RENDER =====
+function renderHeader() {
+  const dayNum = getDayOfJanuary();
+  document.getElementById('dayBadge').textContent = `DAY ${dayNum}/31`;
+  
+  const level = getLevel(data.totalXP);
+  const nextLevel = getNextLevel(data.totalXP);
+  
+  document.getElementById('levelEmoji').textContent = level.emoji;
+  document.getElementById('levelName').textContent = level.name;
+  
+  const progress = nextLevel 
+    ? ((data.totalXP - level.minXP) / (nextLevel.minXP - level.minXP)) * 100 
+    : 100;
+  document.getElementById('xpFill').style.width = `${progress}%`;
+  
+  document.getElementById('xpText').textContent = nextLevel 
+    ? `${data.totalXP} XP → ${nextLevel.minXP} XP for ${nextLevel.name}`
+    : `${data.totalXP} XP — MAX LEVEL`;
+}
+
+function renderTodayXP() {
+  document.getElementById('todayXP').textContent = getTodayData().xpEarned;
+}
+
+function renderToday() {
+  const today = getTodayData();
+  
+  document.getElementById('wakeTime').value = today.wakeTime || '';
+  document.getElementById('pushups').value = today.pushups || 0;
+  document.getElementById('optimism').value = today.optimism || 5;
+  document.getElementById('optimismValue').textContent = today.optimism || 5;
+  document.getElementById('dailyWin').value = today.dailyWin || '';
+  document.getElementById('wildSignalFocus').value = today.wildSignalFocus || 0;
+  document.getElementById('proactiveOutreach').value = today.proactiveOutreach || '';
+  
+  renderToggle('workoutBtn', today.workout);
+  renderToggle('ptBtn', today.pt);
+  renderToggle('monteBtn', today.monteTime);
+  renderToggle('noNapBtn', today.noNap);
+  renderToggle('noDoomScrollBtn', today.noDoomScroll);
+  renderToggle('moderateDrinkBtn', today.moderateDrink);
+  renderToggle('noHamsterWheelBtn', today.noHamsterWheel);
+  
+  renderTodayXP();
+}
+
+function renderToggle(id, value) {
+  const btn = document.getElementById(id);
+  btn.textContent = value ? '✓ DONE' : 'NOT YET';
+  btn.className = `toggle-btn ${value ? 'on' : 'off'}`;
+}
+
+function renderSpending() {
+  const today = getTodayData();
+  const todayTotal = (today.spending || []).reduce((sum, s) => sum + parseFloat(s.amount), 0);
+  document.getElementById('spendingToday').textContent = `Today: $${todayTotal.toFixed(2)}`;
+  
+  // Budget tracker
+  const dayNum = getDayOfJanuary();
+  const monthTotal = Object.values(data.days).reduce((sum, day) => {
+    return sum + (day.spending || []).reduce((s, spend) => s + parseFloat(spend.amount), 0);
+  }, 0);
+  const budgetSoFar = DAILY_BUDGET * dayNum;
+  const diff = budgetSoFar - monthTotal;
+  const isAhead = diff >= 0;
+  
+  document.getElementById('budgetTracker').innerHTML = `
+    <div class="budget-row">
+      <span class="budget-label">January Budget Pace</span>
+      <span class="budget-value">$${DAILY_BUDGET}/day</span>
+    </div>
+    <div class="budget-row">
+      <span class="budget-label">Should have spent by Day ${dayNum}</span>
+      <span class="budget-value">$${budgetSoFar}</span>
+    </div>
+    <div class="budget-row">
+      <span class="budget-label">Actually spent</span>
+      <span class="budget-value">$${monthTotal.toFixed(0)}</span>
+    </div>
+    <div class="budget-status ${isAhead ? 'ahead' : 'behind'}">
+      ${isAhead 
+        ? `🏆 $${diff.toFixed(0)} AHEAD of pace. Mindful monarch.`
+        : `⚠️ $${Math.abs(diff).toFixed(0)} OVER pace. Rein it in, king.`}
+    </div>
+  `;
+  
+  // Spending list
+  const list = document.getElementById('spendingList');
+  if (!today.spending || today.spending.length === 0) {
+    list.innerHTML = '<div class="spending-empty">No spending logged today. 👑</div>';
+  } else {
+    list.innerHTML = today.spending.map(s => `
+      <div class="spending-item">
+        <span class="spending-category">${s.category}</span>
+        <span class="spending-amount">$${parseFloat(s.amount).toFixed(2)}</span>
+      </div>
+    `).join('');
+  }
+}
+
+function renderStats() {
+  const daysLogged = Object.keys(data.days).length;
+  const monthTotal = Object.values(data.days).reduce((sum, day) => {
+    return sum + (day.spending || []).reduce((s, spend) => s + parseFloat(spend.amount), 0);
+  }, 0);
+  const totalPushups = Object.values(data.days).reduce((sum, d) => sum + (d.pushups || 0), 0);
+  const workoutDays = Object.values(data.days).filter(d => d.workout).length;
+  const avgOptimism = daysLogged > 0 
+    ? (Object.values(data.days).reduce((sum, d) => sum + (d.optimism || 5), 0) / daysLogged).toFixed(1)
+    : 5;
+  const hamsterWheelFree = Object.values(data.days).filter(d => d.noHamsterWheel).length;
+  const doomScrollFree = Object.values(data.days).filter(d => d.noDoomScroll).length;
+  
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card"><div class="stat-emoji">📅</div><div class="stat-value">${daysLogged}</div><div class="stat-label">Days Logged</div></div>
+    <div class="stat-card"><div class="stat-emoji">⚡</div><div class="stat-value">${data.totalXP}</div><div class="stat-label">Total XP</div></div>
+    <div class="stat-card"><div class="stat-emoji">💰</div><div class="stat-value">$${monthTotal.toFixed(0)}</div><div class="stat-label">Total Spent</div></div>
+    <div class="stat-card"><div class="stat-emoji">💪</div><div class="stat-value">${totalPushups}</div><div class="stat-label">Push-ups</div></div>
+    <div class="stat-card"><div class="stat-emoji">🏋️</div><div class="stat-value">${workoutDays}</div><div class="stat-label">Workout Days</div></div>
+    <div class="stat-card"><div class="stat-emoji">😊</div><div class="stat-value">${avgOptimism}</div><div class="stat-label">Avg Optimism</div></div>
+    <div class="stat-card"><div class="stat-emoji">🐹</div><div class="stat-value">${hamsterWheelFree}</div><div class="stat-label">Wheel-Free</div></div>
+    <div class="stat-card"><div class="stat-emoji">📵</div><div class="stat-value">${doomScrollFree}</div><div class="stat-label">No Scroll</div></div>
+  `;
+  
+  // Daily wins
+  const wins = Object.entries(data.days).filter(([_, d]) => d.dailyWin).reverse().slice(0, 5);
+  document.getElementById('winsSection').innerHTML = wins.length ? `
+    <div class="wins-title">🏆 DAILY WINS</div>
+    ${wins.map(([date, d]) => `
+      <div class="win-item">
+        <span class="win-date">${date}</span>
+        <span class="win-text">${d.dailyWin}</span>
+      </div>
+    `).join('')}
+  ` : '';
+  
+  // Outreach
+  const outreach = Object.entries(data.days).filter(([_, d]) => d.proactiveOutreach).reverse().slice(0, 5);
+  document.getElementById('outreachSection').innerHTML = outreach.length ? `
+    <div class="wins-title">💌 PEOPLE YOU REACHED OUT TO</div>
+    ${outreach.map(([date, d]) => `
+      <div class="win-item">
+        <span class="win-date">${date}</span>
+        <span class="win-text">${d.proactiveOutreach}</span>
+      </div>
+    `).join('')}
+  ` : '';
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  document.getElementById('todayPanel').classList.toggle('hidden', tab !== 'today');
+  document.getElementById('spendingPanel').classList.toggle('hidden', tab !== 'spending');
+  document.getElementById('statsPanel').classList.toggle('hidden', tab !== 'stats');
+  
+  if (tab === 'spending') renderSpending();
+  if (tab === 'stats') renderStats();
+}
+
+// ===== EVENT HANDLERS =====
+function setupEventListeners() {
+  // Tabs
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+  });
+  
+  // Wake time
+  document.getElementById('wakeTime').addEventListener('change', (e) => {
+    const today = getTodayData();
+    if (!today.wakeTime && e.target.value) {
+      today.wakeTime = e.target.value;
+      const hour = parseInt(e.target.value.split(':')[0]);
+      let xp = hour <= 6 ? 30 : hour <= 7 ? 20 : hour <= 8 ? 10 : 5;
+      addXP(xp, 'morning');
+    }
+  });
+  
+  // Toggles
+  const toggles = [
+    { id: 'workoutBtn', field: 'workout', xp: 25, msg: 'workout' },
+    { id: 'ptBtn', field: 'pt', xp: 20, msg: null },
+    { id: 'monteBtn', field: 'monteTime', xp: 10, msg: null },
+    { id: 'noNapBtn', field: 'noNap', xp: 15, msg: null },
+    { id: 'noDoomScrollBtn', field: 'noDoomScroll', xp: 25, msg: 'doomScroll' },
+    { id: 'moderateDrinkBtn', field: 'moderateDrink', xp: 15, msg: null },
+    { id: 'noHamsterWheelBtn', field: 'noHamsterWheel', xp: 30, msg: 'hamsterWheel' },
+  ];
+  
+  toggles.forEach(({ id, field, xp, msg }) => {
+    document.getElementById(id).addEventListener('click', () => {
+      const today = getTodayData();
+      if (!today[field]) {
+        today[field] = true;
+        addXP(xp, msg);
+        renderToggle(id, true);
+      }
+    });
+  });
+  
+  // Push-ups
+  let lastPushups = 0;
+  document.getElementById('pushups').addEventListener('change', (e) => {
+    const today = getTodayData();
+    const val = parseInt(e.target.value) || 0;
+    if (val > lastPushups) {
+      const diff = val - lastPushups;
+      const xpGain = Math.floor(diff / 10) * 5;
+      if (xpGain > 0) addXP(xpGain, 'workout');
+    }
+    today.pushups = val;
+    lastPushups = val;
+    saveData();
+  });
+  
+  // Optimism slider
+  document.getElementById('optimism').addEventListener('input', (e) => {
+    document.getElementById('optimismValue').textContent = e.target.value;
+    getTodayData().optimism = parseInt(e.target.value);
+    saveData();
+  });
+  
+  // Daily win
+  document.getElementById('dailyWin').addEventListener('change', (e) => {
+    const today = getTodayData();
+    if (!today.dailyWin && e.target.value) {
+      today.dailyWin = e.target.value;
+      addXP(15, 'win');
+    } else {
+      today.dailyWin = e.target.value;
+      saveData();
+    }
+  });
+  
+  // Wild Signal focus
+  let lastFocus = 0;
+  document.getElementById('wildSignalFocus').addEventListener('change', (e) => {
+    const today = getTodayData();
+    const val = parseInt(e.target.value) || 0;
+    if (val > lastFocus) {
+      const diff = val - lastFocus;
+      const xpGain = Math.floor(diff / 30) * 10;
+      if (xpGain > 0) addXP(xpGain, null);
+    }
+    today.wildSignalFocus = val;
+    lastFocus = val;
+    saveData();
+  });
+  
+  // Proactive outreach
+  document.getElementById('proactiveOutreach').addEventListener('change', (e) => {
+    const today = getTodayData();
+    if (!today.proactiveOutreach && e.target.value) {
+      today.proactiveOutreach = e.target.value;
+      addXP(20, 'outreach');
+    } else {
+      today.proactiveOutreach = e.target.value;
+      saveData();
+    }
+  });
+  
+  // Spending
+  document.getElementById('addSpendingBtn').addEventListener('click', () => {
+    const amount = document.getElementById('spendingAmount').value;
+    const category = document.getElementById('spendingCategory').value;
+    if (amount && category) {
+      const today = getTodayData();
+      today.spending = today.spending || [];
+      today.spending.push({ amount: parseFloat(amount), category, time: new Date().toISOString() });
+      addXP(5, null);
+      document.getElementById('spendingAmount').value = '';
+      document.getElementById('spendingCategory').value = '';
+      renderSpending();
+    }
+  });
+}
+
+// ===== INIT =====
+function init() {
+  loadData();
+  renderHeader();
+  renderToday();
+  setupEventListeners();
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
